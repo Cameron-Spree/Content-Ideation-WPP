@@ -1,14 +1,7 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { IdeationProvider } from '@/lib/store';
 import { Header } from '@/components/Header';
-
-const wppSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-wpp',
-});
 
 export const metadata: Metadata = {
   title: 'WPP Media | Content Ideation & Intent Gap Engine',
@@ -22,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={wppSans.variable}>
+    <html lang="en">
       <body className="min-h-screen bg-[#F0F0F0] text-[#000050] antialiased wpp-orb-glow">
         <IdeationProvider>
           <Header />
