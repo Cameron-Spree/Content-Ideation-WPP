@@ -35,6 +35,9 @@ export default function PipelinePage() {
     resetDemoData,
   } = useIdeation();
 
+  const [viewMode, setViewMode] = useState<'inspector' | 'all-crawlers'>(
+    'inspector'
+  );
   const [selectedSourceId, setSelectedSourceId] = useState<string>('reddit');
   const [signalProductFilter, setSignalProductFilter] = useState<
     ProductId | 'all'
@@ -215,18 +218,41 @@ export default function PipelinePage() {
         </div>
       )}
 
-      {/* Selectable Data Source Cards */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-medium text-[#000050]">
-            Select a Data Source to Inspect ({dataSources.length} Connected)
-          </h2>
+      {/* View Mode Switcher + Data Sources */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setViewMode('inspector')}
+              className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+                viewMode === 'inspector'
+                  ? 'bg-[#000050] text-white'
+                  : 'border border-[#DFDFE6] bg-white text-[#242433] hover:border-[#000050]'
+              }`}
+            >
+              Signal Explorer ({dataSources.length} Sources)
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('all-crawlers')}
+              className={`rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+                viewMode === 'all-crawlers'
+                  ? 'bg-[#000050] text-white'
+                  : 'border border-[#DFDFE6] bg-white text-[#242433] hover:border-[#000050]'
+              }`}
+            >
+              All Crawlers Process Guide (Read-All View)
+            </button>
+          </div>
           <span className="text-xs text-[#595966]">
-            Active Idea Cards in workspace: <strong className="text-[#000050]">{cards.length}</strong>
+            Active Idea Cards in workspace:{' '}
+            <strong className="text-[#000050]">{cards.length}</strong>
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        {viewMode === 'inspector' && (
+          <div className="grid gap-3 md:grid-cols-3">
           {dataSources.map((src) => {
             const isSelected = src.id === selectedSourceId;
             const sampleCount = rawSignals.filter(
@@ -291,11 +317,108 @@ export default function PipelinePage() {
               </button>
             );
           })}
-        </div>
+          </div>
+        )}
       </div>
 
+      {/* All Crawlers Architecture Guide (Read-All View) */}
+      {viewMode === 'all-crawlers' && (
+        <section className="space-y-4">
+          <div className="rounded-xl border border-[#DFDFE6] bg-[#FAFAF0] p-4 text-xs text-[#242433]">
+            <strong className="text-[#000050]">Crawler Architecture Reference:</strong>{' '}
+            Every external demand crawler and internal supply feed below feeds
+            into the semantic deduplication &amp; 4-tier gap scoring engine. Click{' '}
+            <em>Inspect Signals →</em> on any crawler to jump straight to its
+            sample records and reference links.
+          </div>
+
+          <div className="space-y-4">
+            {dataSources.map((src, idx) => (
+              <div
+                key={src.id}
+                className="rounded-2xl border border-[#DFDFE6] bg-white p-6 space-y-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#ECECF2] pb-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-[#5465FF]">
+                        0{idx + 1}
+                      </span>
+                      <h3 className="text-base font-semibold text-[#000050]">
+                        {src.name}
+                      </h3>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                          src.category === 'external'
+                            ? 'bg-[#EEF0FF] text-[#000050]'
+                            : 'bg-[#E6FBF9] text-[#000050]'
+                        }`}
+                      >
+                        {src.category} stream
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#595966]">
+                      <strong className="text-[#000050]">Method:</strong> {src.method} •{' '}
+                      <strong className="text-[#000050]">Cadence:</strong> {src.refreshCadence} •{' '}
+                      <strong className="text-[#000050]">Purpose:</strong> {src.purpose}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSourceId(src.id);
+                      setViewMode('inspector');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#000050] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#0A1E78]"
+                  >
+                    <span>Inspect Signals</span>
+                    <ArrowRight className="h-3 w-3 text-[#B1FD43]" />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="font-semibold text-[#595966] mr-1">
+                    Fields Extracted:
+                  </span>
+                  {src.fieldsExtracted.map((f) => (
+                    <code
+                      key={f}
+                      className="rounded bg-[#F0F0F0] px-2 py-0.5 font-mono text-[#000050]"
+                    >
+                      {f}
+                    </code>
+                  ))}
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-4">
+                  {src.crawlerSteps.map((s) => (
+                    <div
+                      key={s.step}
+                      className="rounded-xl border border-[#DFDFE6] bg-[#F7F7F9] p-3.5"
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#000050] text-[10px] font-bold text-[#B1FD43]">
+                          {s.step}
+                        </span>
+                        <span className="text-xs font-semibold text-[#000050]">
+                          {s.title}
+                        </span>
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-[#242433]">
+                        {s.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Selected Source: Crawler Process + Pulled Signals Explorer */}
-      {selectedSource && (
+      {viewMode === 'inspector' && selectedSource && (
         <section className="rounded-2xl border border-[#DFDFE6] bg-white p-6 space-y-6">
           {/* Source Title & Metadata */}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#ECECF2] pb-5">
