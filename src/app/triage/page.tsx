@@ -147,7 +147,6 @@ function TriageDeckContent() {
     router.replace('/triage');
   };
 
-  // Keyboard-enabled triage controls
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -197,7 +196,6 @@ function TriageDeckContent() {
         }));
       } else if (key === 'c') {
         e.preventDefault();
-        // Cycle next channel toggle cleanly
         const missing = CHANNELS.find(
           (ch) => !activeCard.selectedChannels.includes(ch)
         );
@@ -250,15 +248,16 @@ function TriageDeckContent() {
   return (
     <div className="space-y-6 pb-20">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-2">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#00E5FF]">
-            Screen 2 • Rapid Triage Brainstorming Deck
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#000050] border border-[#DFDFE6]">
+            <span className="h-2 w-2 rounded-full bg-[#5465FF]" />
+            02 • Rapid Triage Brainstorming Deck
           </span>
-          <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-            Content Opportunity Triage
+          <h1 className="mt-3 text-3xl font-light tracking-tight text-[#000050] sm:text-4xl">
+            Content Opportunity <strong className="font-semibold">Triage</strong>
           </h1>
-          <p className="mt-1 text-sm text-[#9E9EA7]">
+          <p className="mt-1.5 text-sm text-[#242433]">
             High-velocity review deck. Inspect data provenance, toggle target
             channels, re-angle hooks, and shortlist into your active sprint.
           </p>
@@ -266,36 +265,34 @@ function TriageDeckContent() {
 
         <Link
           href="/shortlist"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#0055FF] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0043C7]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#000050] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0A1E78]"
         >
-          <Star className="h-3.5 w-3.5 fill-current" />
+          <Star className="h-3.5 w-3.5 fill-[#B1FD43] text-[#B1FD43]" />
           <span>Review Shortlist ({metrics.shortlistedCount})</span>
         </Link>
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-2xl border border-[#2D2D34] bg-[#141416] p-4 space-y-4">
+      <div className="rounded-xl border border-[#DFDFE6] bg-white p-4 space-y-4">
         <div className="grid gap-3 md:grid-cols-4">
-          {/* Search */}
           <div className="relative md:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#65656E]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595966]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search titles, hooks, keywords, or clusters..."
-              className="w-full rounded-lg border border-[#2D2D34] bg-[#0A0A0A] py-2 pl-9 pr-3 text-xs text-white placeholder-[#65656E] focus:border-[#0055FF] focus:outline-none"
+              className="w-full rounded-full border border-[#DFDFE6] bg-[#F7F7F9] py-2 pl-9 pr-4 text-xs text-[#000050] placeholder-[#595966] focus:border-[#000050] focus:bg-white focus:outline-none"
             />
           </div>
 
-          {/* Product Selector */}
           <select
             value={productFilter}
             onChange={(e) => {
               setProductFilter(e.target.value as ProductId | 'all');
               setPillarFilter('all');
             }}
-            className="rounded-lg border border-[#2D2D34] bg-[#0A0A0A] px-3 py-2 text-xs text-white focus:border-[#0055FF] focus:outline-none"
+            className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3.5 py-2 text-xs text-[#000050] focus:border-[#000050] focus:outline-none"
           >
             <option value="all">All Products</option>
             {PRODUCTS.map((p) => (
@@ -305,11 +302,10 @@ function TriageDeckContent() {
             ))}
           </select>
 
-          {/* Pillar Selector */}
           <select
             value={pillarFilter}
             onChange={(e) => setPillarFilter(e.target.value)}
-            className="rounded-lg border border-[#2D2D34] bg-[#0A0A0A] px-3 py-2 text-xs text-white focus:border-[#0055FF] focus:outline-none"
+            className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3.5 py-2 text-xs text-[#000050] focus:border-[#000050] focus:outline-none"
           >
             <option value="all">All Strategic Pillars</option>
             {availablePillars.map((pil) => (
@@ -321,18 +317,17 @@ function TriageDeckContent() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Status Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <Filter className="mr-1 h-3.5 w-3.5 text-[#65656E]" />
+            <Filter className="mr-1 h-3.5 w-3.5 text-[#595966]" />
             {STATUS_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => setStatusFilter(opt.value)}
-                className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
                   statusFilter === opt.value
-                    ? 'border-[#0055FF] bg-[#0055FF]/20 text-white'
-                    : 'border-[#2D2D34] bg-[#1E1E22] text-[#9E9EA7] hover:text-white'
+                    ? 'border-[#000050] bg-[#000050] text-white'
+                    : 'border-[#DFDFE6] bg-[#F7F7F9] text-[#242433] hover:border-[#000050]'
                 }`}
               >
                 {opt.label}
@@ -341,12 +336,12 @@ function TriageDeckContent() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-xs text-[#9E9EA7] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#595966] cursor-pointer">
               <input
                 type="checkbox"
                 checked={showArchived}
                 onChange={(e) => setShowArchived(e.target.checked)}
-                className="rounded border-[#2D2D34] bg-[#0A0A0A] accent-[#0055FF]"
+                className="rounded border-[#DFDFE6] accent-[#000050]"
               />
               Show Archived
             </label>
@@ -358,7 +353,7 @@ function TriageDeckContent() {
                   e.target.value as 'priority' | 'impressions' | 'status'
                 )
               }
-              className="rounded-lg border border-[#2D2D34] bg-[#0A0A0A] px-2.5 py-1.5 text-xs text-[#9E9EA7] focus:border-[#0055FF] focus:outline-none"
+              className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3 py-1.5 text-xs text-[#242433] focus:border-[#000050] focus:outline-none"
             >
               <option value="priority">Sort: Priority Score</option>
               <option value="impressions">Sort: GSC Impressions</option>
@@ -369,7 +364,7 @@ function TriageDeckContent() {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="inline-flex items-center gap-1 text-xs text-[#00E5FF] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#5465FF] hover:underline"
               >
                 <X className="h-3.5 w-3.5" />
                 Reset Filters
@@ -380,13 +375,14 @@ function TriageDeckContent() {
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs text-[#9E9EA7]">
+      <div className="flex items-center justify-between text-xs text-[#595966]">
         <span>
-          Showing <strong className="text-white">{filteredCards.length}</strong>{' '}
+          Showing{' '}
+          <strong className="text-[#000050]">{filteredCards.length}</strong>{' '}
           opportunity {filteredCards.length === 1 ? 'card' : 'cards'}
         </span>
         {toast && (
-          <span className="rounded-full border border-[#0055FF]/40 bg-[#0055FF]/20 px-3 py-1 text-xs font-medium text-[#00E5FF]">
+          <span className="rounded-full bg-[#000050] px-3.5 py-1 text-xs font-medium text-[#B1FD43]">
             {toast}
           </span>
         )}
@@ -394,17 +390,17 @@ function TriageDeckContent() {
 
       {/* Card Stack */}
       {filteredCards.length === 0 ? (
-        <div className="rounded-2xl border border-[#2D2D34] bg-[#141416] p-12 text-center">
-          <p className="text-sm font-semibold text-white">
+        <div className="rounded-xl border border-[#DFDFE6] bg-white p-12 text-center">
+          <p className="text-sm font-semibold text-[#000050]">
             No opportunity cards match the active filters.
           </p>
-          <p className="mt-1 text-xs text-[#9E9EA7]">
+          <p className="mt-1 text-xs text-[#595966]">
             Try clearing your pillar/status filters or toggling Archived items.
           </p>
           <button
             type="button"
             onClick={clearAllFilters}
-            className="mt-4 rounded-lg bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0043C7]"
+            className="mt-4 rounded-full bg-[#000050] px-4 py-2 text-xs font-medium text-white hover:bg-[#0A1E78]"
           >
             Reset All Filters
           </button>
@@ -435,44 +431,44 @@ function TriageDeckContent() {
         </div>
       )}
 
-      {/* Keyboard Triage Legend Bar */}
-      <div className="fixed bottom-4 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-4 rounded-full border border-[#2D2D34] bg-[#141416]/95 px-5 py-2.5 text-[11px] text-[#9E9EA7] shadow-2xl backdrop-blur-md md:flex">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-          <Keyboard className="h-3.5 w-3.5 text-[#00E5FF]" />
+      {/* Signature WPP Floating Bottom Pill for Keyboard Triage */}
+      <div className="fixed bottom-4 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-4 rounded-full border border-white/15 bg-[#000050] px-5 py-2.5 text-[11px] text-white/80 shadow-2xl md:flex">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-[#B1FD43]">
+          <Keyboard className="h-3.5 w-3.5" />
           Triage Keys:
         </span>
         <span>
-          <kbd className="rounded bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-white">
+          <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
             J / K
           </kbd>{' '}
           Navigate
         </span>
         <span>
-          <kbd className="rounded bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-white">
+          <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
             S
           </kbd>{' '}
           Shortlist
         </span>
         <span>
-          <kbd className="rounded bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-white">
+          <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
             R
           </kbd>{' '}
           Re-angle
         </span>
         <span>
-          <kbd className="rounded bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-white">
+          <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
             A
           </kbd>{' '}
           Archive
         </span>
         <span>
-          <kbd className="rounded bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-white">
+          <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
             C
           </kbd>{' '}
           Cycle Channel
         </span>
         <span>
-          <kbd className="rounded bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-white">
+          <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
             E
           </kbd>{' '}
           Evidence
@@ -486,7 +482,7 @@ export default function TriagePage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-2xl border border-[#2D2D34] bg-[#141416] p-8 text-sm text-[#9E9EA7]">
+        <div className="rounded-xl border border-[#DFDFE6] bg-white p-8 text-sm text-[#595966]">
           Loading Rapid Triage Deck...
         </div>
       }

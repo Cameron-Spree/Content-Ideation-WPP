@@ -1,13 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
+  ArrowRight,
   CheckCircle2,
+  Cpu,
   Database,
+  ExternalLink,
   Loader2,
   Plus,
   RefreshCw,
   RotateCcw,
+  Search,
   ShieldCheck,
   Upload,
 } from 'lucide-react';
@@ -23,11 +28,18 @@ export default function PipelinePage() {
   const {
     cards,
     dataSources,
+    rawSignals,
     guardrails,
     addIngestedCards,
     updateGuardrails,
     resetDemoData,
   } = useIdeation();
+
+  const [selectedSourceId, setSelectedSourceId] = useState<string>('reddit');
+  const [signalProductFilter, setSignalProductFilter] = useState<
+    ProductId | 'all'
+  >('all');
+  const [signalSearch, setSignalSearch] = useState('');
 
   const [ingesting, setIngesting] = useState(false);
   const [ingestMessage, setIngestMessage] = useState<string | null>(null);
@@ -42,6 +54,31 @@ export default function PipelinePage() {
     guardrails.complianceNotes
   );
   const [savedNotice, setSavedNotice] = useState(false);
+
+  const selectedSource = useMemo(
+    () =>
+      dataSources.find((s) => s.id === selectedSourceId) ?? dataSources[0],
+    [dataSources, selectedSourceId]
+  );
+
+  const filteredSignals = useMemo(() => {
+    return rawSignals
+      .filter((s) => s.sourceId === selectedSourceId)
+      .filter((s) =>
+        signalProductFilter === 'all'
+          ? true
+          : s.productId === signalProductFilter
+      )
+      .filter((s) => {
+        if (!signalSearch.trim()) return true;
+        const q = signalSearch.toLowerCase();
+        return (
+          s.headline.toLowerCase().includes(q) ||
+          s.excerpt.toLowerCase().includes(q) ||
+          s.extractedKeywords.some((k) => k.toLowerCase().includes(q))
+        );
+      });
+  }, [rawSignals, selectedSourceId, signalProductFilter, signalSearch]);
 
   const handleSimulatedIngest = async () => {
     setIngesting(true);
@@ -130,18 +167,19 @@ export default function PipelinePage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#00E5FF]">
-            Data Pipeline &amp; Brand Governance
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-2">
+        <div className="max-w-2xl">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#000050] border border-[#DFDFE6]">
+            <span className="h-2 w-2 rounded-full bg-[#B1FD43]" />
+            04 • Data Sources, Crawler Architecture &amp; Guardrails
           </span>
-          <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-            Demand Streams, Inventory Sync &amp; Guardrails
+          <h1 className="mt-3 text-3xl font-light tracking-tight text-[#000050] sm:text-4xl">
+            Signal Explorer &amp; <strong className="font-semibold">Crawler Pipeline</strong>
           </h1>
-          <p className="mt-1 text-sm text-[#9E9EA7]">
-            Manage the 6 external demand streams, 3 internal supply feeds, and
-            brand compliance boundaries powering the clustering and ideation
-            engine.
+          <p className="mt-1.5 text-sm text-[#242433]">
+            Select any data source below to inspect the exact sample records it
+            pulled, click original reference links (Reddit threads, SERPs,
+            YouTube videos), and review how each crawler operates.
           </p>
         </div>
 
@@ -149,7 +187,7 @@ export default function PipelinePage() {
           <button
             type="button"
             onClick={resetDemoData}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D2D34] bg-[#141416] px-3.5 py-2 text-xs font-medium text-[#9E9EA7] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFDFE6] bg-white px-4 py-2 text-xs font-medium text-[#595966] hover:border-[#000050] hover:text-[#000050]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset Workspace Data</span>
@@ -158,12 +196,12 @@ export default function PipelinePage() {
             type="button"
             disabled={ingesting}
             onClick={handleSimulatedIngest}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0055FF] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0043C7] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#000050] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0A1E78] disabled:opacity-60"
           >
             {ingesting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#B1FD43]" />
             ) : (
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className="h-4 w-4 text-[#B1FD43]" />
             )}
             <span>Run Live Demand Sync</span>
           </button>
@@ -171,69 +209,278 @@ export default function PipelinePage() {
       </div>
 
       {ingestMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-[#10B981]/40 bg-[#10B981]/10 px-4 py-3 text-xs font-medium text-[#10B981]">
+        <div className="flex items-center gap-2 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-xs font-medium text-[#059669]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{ingestMessage}</span>
         </div>
       )}
 
-      {/* External & Internal Streams Grid */}
-      <div className="space-y-4">
+      {/* Selectable Data Source Cards */}
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-white">
-            Connected Signal Streams ({dataSources.length})
+          <h2 className="text-base font-medium text-[#000050]">
+            Select a Data Source to Inspect ({dataSources.length} Connected)
           </h2>
-          <span className="text-xs text-[#65656E]">
-            Active cards in workspace: {cards.length}
+          <span className="text-xs text-[#595966]">
+            Active Idea Cards in workspace: <strong className="text-[#000050]">{cards.length}</strong>
           </span>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {dataSources.map((src) => (
-            <div key={src.id} className="wpp-card p-5 space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Database className="h-4 w-4 text-[#0055FF]" />
-                  <span className="text-xs font-bold text-white">
-                    {src.name}
+        <div className="grid gap-3 md:grid-cols-3">
+          {dataSources.map((src) => {
+            const isSelected = src.id === selectedSourceId;
+            const sampleCount = rawSignals.filter(
+              (r) => r.sourceId === src.id
+            ).length;
+
+            return (
+              <button
+                key={src.id}
+                type="button"
+                onClick={() => setSelectedSourceId(src.id)}
+                className={`text-left rounded-xl border p-4 transition-all ${
+                  isSelected
+                    ? 'border-[#000050] bg-[#000050] text-white shadow-lg'
+                    : 'border-[#DFDFE6] bg-white text-[#000050] hover:border-[#5465FF]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Database
+                      className={`h-4 w-4 ${
+                        isSelected ? 'text-[#B1FD43]' : 'text-[#5465FF]'
+                      }`}
+                    />
+                    <span className="text-xs font-semibold">{src.name}</span>
+                  </div>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                      isSelected
+                        ? 'bg-white/15 text-white'
+                        : src.category === 'external'
+                        ? 'bg-[#EEF0FF] text-[#000050]'
+                        : 'bg-[#E6FBF9] text-[#000050]'
+                    }`}
+                  >
+                    {src.category}
                   </span>
                 </div>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                    src.category === 'external'
-                      ? 'bg-[#0055FF]/15 text-[#6699FF]'
-                      : 'bg-[#00E5FF]/12 text-[#00E5FF]'
+                <p
+                  className={`mt-1.5 text-[11px] line-clamp-2 ${
+                    isSelected ? 'text-white/80' : 'text-[#595966]'
                   }`}
                 >
-                  {src.category}
-                </span>
-              </div>
-              <div className="text-[11px] text-[#9E9EA7]">{src.purpose}</div>
-              <div className="pt-2 border-t border-[#2D2D34] flex items-center justify-between text-[11px]">
-                <span className="text-[#65656E]">{src.method}</span>
-                <span className="font-semibold text-[#10B981]">
-                  {src.recordsIngested.toLocaleString()} signals
-                </span>
-              </div>
-            </div>
-          ))}
+                  {src.purpose}
+                </p>
+                <div
+                  className={`mt-3 pt-2.5 border-t flex items-center justify-between text-[11px] ${
+                    isSelected ? 'border-white/15' : 'border-[#ECECF2]'
+                  }`}
+                >
+                  <span
+                    className={
+                      isSelected ? 'text-[#B1FD43] font-medium' : 'text-[#059669] font-medium'
+                    }
+                  >
+                    {src.recordsIngested.toLocaleString()} total signals
+                  </span>
+                  <span className={isSelected ? 'text-white/75' : 'text-[#595966]'}>
+                    {sampleCount} sample{sampleCount === 1 ? '' : 's'} loaded →
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      {/* Selected Source: Crawler Process + Pulled Signals Explorer */}
+      {selectedSource && (
+        <section className="rounded-2xl border border-[#DFDFE6] bg-white p-6 space-y-6">
+          {/* Source Title & Metadata */}
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#ECECF2] pb-5">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#B1FD43] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#000050]">
+                  Active Inspector
+                </span>
+                <h2 className="text-xl font-medium text-[#000050]">
+                  {selectedSource.name}
+                </h2>
+              </div>
+              <p className="mt-1 text-xs text-[#595966]">
+                Method: <strong className="text-[#000050]">{selectedSource.method}</strong> • Refresh:{' '}
+                <strong className="text-[#000050]">{selectedSource.refreshCadence}</strong> • Last sync:{' '}
+                {selectedSource.lastSyncedAt}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {selectedSource.fieldsExtracted.map((field) => (
+                <code
+                  key={field}
+                  className="rounded bg-[#F0F0F0] px-2 py-1 text-[11px] font-mono text-[#000050]"
+                >
+                  {field}
+                </code>
+              ))}
+            </div>
+          </div>
+
+          {/* How This Crawler Works (4-step process) */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#000050]">
+              <Cpu className="h-4 w-4 text-[#5465FF]" />
+              <span>How This Crawler Works</span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-4">
+              {selectedSource.crawlerSteps.map((s) => (
+                <div
+                  key={s.step}
+                  className="rounded-xl border border-[#DFDFE6] bg-[#FAFAF0]/70 p-4"
+                >
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#000050] text-[10px] font-bold text-[#B1FD43]">
+                      {s.step}
+                    </span>
+                    <span className="text-xs font-semibold text-[#000050]">
+                      {s.title}
+                    </span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-[#242433]">
+                    {s.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Pulled Signals & Reference Links */}
+          <div className="space-y-4 pt-2 border-t border-[#ECECF2]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-[#000050]">
+                  Pulled Signals &amp; Reference Links ({filteredSignals.length})
+                </h3>
+                <p className="text-xs text-[#595966]">
+                  Sample records captured by {selectedSource.name} with
+                  extracted keywords and direct source links.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#595966]" />
+                  <input
+                    type="text"
+                    value={signalSearch}
+                    onChange={(e) => setSignalSearch(e.target.value)}
+                    placeholder="Filter signals or keywords..."
+                    className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] py-1.5 pl-8 pr-3 text-xs text-[#000050] focus:border-[#000050] focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <select
+                  value={signalProductFilter}
+                  onChange={(e) =>
+                    setSignalProductFilter(e.target.value as ProductId | 'all')
+                  }
+                  className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3 py-1.5 text-xs text-[#000050] focus:border-[#000050] focus:outline-none"
+                >
+                  <option value="all">All Products</option>
+                  {PRODUCTS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {filteredSignals.length === 0 ? (
+              <div className="rounded-xl border border-[#DFDFE6] bg-[#F7F7F9] p-8 text-center text-xs text-[#595966]">
+                {selectedSourceId === 'guardrails'
+                  ? 'Product Guidelines & Guardrails are configured directly in the panel below and injected into AI Re-angle prompts and Markdown briefs.'
+                  : 'No sample signals match your current product/keyword filter.'}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredSignals.map((sig) => (
+                  <div
+                    key={sig.id}
+                    className="rounded-xl border border-[#DFDFE6] bg-[#F7F7F9] p-4 transition-colors hover:border-[#5465FF]"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1 max-w-3xl">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          <span className="rounded-full bg-[#EEF0FF] px-2.5 py-0.5 font-semibold text-[#000050]">
+                            {PRODUCTS.find((p) => p.id === sig.productId)?.name}
+                          </span>
+                          <span className="font-medium text-[#059669]">
+                            {sig.metricLabel}
+                          </span>
+                          <span className="text-[#595966]">• {sig.capturedAt}</span>
+                        </div>
+                        <h4 className="text-sm font-semibold text-[#000050]">
+                          {sig.headline}
+                        </h4>
+                        <p className="text-xs leading-relaxed text-[#242433]">
+                          {sig.excerpt}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {sig.extractedKeywords.map((kw) => (
+                            <span
+                              key={kw}
+                              className="rounded-sm border border-[#DFDFE6] bg-white px-2 py-0.5 text-[11px] font-medium text-[#000050]"
+                            >
+                              {kw}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={sig.referenceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#000050] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#0A1E78]"
+                        >
+                          <span>{sig.referenceLabel}</span>
+                          <ExternalLink className="h-3 w-3 text-[#B1FD43]" />
+                        </a>
+                        {sig.linkedCardId && (
+                          <Link
+                            href={`/triage?product=${sig.productId}`}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#DFDFE6] bg-white px-3 py-1.5 text-xs font-medium text-[#000050] hover:border-[#000050]"
+                          >
+                            <span>View Idea Card</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Bottom 2-Column Section: CSV Upload & Brand Guardrails */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Internal Supply CSV Ingestion */}
         <form
           onSubmit={handleCsvIngest}
-          className="rounded-2xl border border-[#2D2D34] bg-[#141416] p-6 space-y-4"
+          className="rounded-2xl border border-[#DFDFE6] bg-white p-6 space-y-4"
         >
           <div className="flex items-center gap-2">
-            <Upload className="h-4 w-4 text-[#00E5FF]" />
-            <h2 className="text-base font-bold text-white">
+            <Upload className="h-4 w-4 text-[#5465FF]" />
+            <h2 className="text-base font-medium text-[#000050]">
               Internal Supply CSV Ingestion
             </h2>
           </div>
-          <p className="text-xs text-[#9E9EA7]">
+          <p className="text-xs text-[#595966]">
             Paste XML Sitemap exports or Planned Editorial Roadmap CSV rows to
             reconcile against live demand clusters.
           </p>
@@ -244,7 +491,7 @@ export default function PipelinePage() {
               onChange={(e) =>
                 setCsvSource(e.target.value as 'sitemap-csv' | 'roadmap-csv')
               }
-              className="rounded-lg border border-[#2D2D34] bg-[#0A0A0A] px-3 py-2 text-xs text-white focus:border-[#0055FF] focus:outline-none"
+              className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3.5 py-2 text-xs text-[#000050] focus:border-[#000050] focus:outline-none"
             >
               <option value="sitemap-csv">Live Content Inventory (CSV)</option>
               <option value="roadmap-csv">Planned Content Roadmap (CSV)</option>
@@ -253,7 +500,7 @@ export default function PipelinePage() {
             <select
               value={csvProduct}
               onChange={(e) => setCsvProduct(e.target.value as ProductId)}
-              className="rounded-lg border border-[#2D2D34] bg-[#0A0A0A] px-3 py-2 text-xs text-white focus:border-[#0055FF] focus:outline-none"
+              className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3.5 py-2 text-xs text-[#000050] focus:border-[#000050] focus:outline-none"
             >
               {PRODUCTS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -267,30 +514,30 @@ export default function PipelinePage() {
             rows={5}
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
-            className="w-full rounded-xl border border-[#2D2D34] bg-[#0A0A0A] p-3 font-mono text-xs text-[#9E9EA7] focus:border-[#0055FF] focus:outline-none"
+            className="w-full rounded-xl border border-[#DFDFE6] bg-[#F7F7F9] p-3 font-mono text-xs text-[#242433] focus:border-[#000050] focus:bg-white focus:outline-none"
           />
 
           <button
             type="submit"
             disabled={ingesting}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#0055FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0043C7] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-[#000050] px-5 py-2 text-xs font-medium text-white hover:bg-[#0A1E78] disabled:opacity-60"
           >
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5 text-[#B1FD43]" />
             <span>Ingest &amp; Map Supply CSV</span>
           </button>
         </form>
 
         {/* Product Guidelines & Guardrails */}
-        <div className="rounded-2xl border border-[#2D2D34] bg-[#141416] p-6 space-y-4">
+        <div className="rounded-2xl border border-[#DFDFE6] bg-white p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#10B981]" />
-              <h2 className="text-base font-bold text-white">
+              <ShieldCheck className="h-4 w-4 text-[#059669]" />
+              <h2 className="text-base font-medium text-[#000050]">
                 Product Guidelines &amp; Guardrails
               </h2>
             </div>
             {savedNotice && (
-              <span className="text-xs font-semibold text-[#10B981]">
+              <span className="text-xs font-semibold text-[#059669]">
                 Saved!
               </span>
             )}
@@ -298,7 +545,7 @@ export default function PipelinePage() {
 
           {/* Approved Messaging Pillars */}
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9EA7]">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[#595966]">
               Approved Messaging Pillars
             </label>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -315,7 +562,7 @@ export default function PipelinePage() {
                         ),
                     })
                   }
-                  className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-1 text-[11px] text-[#10B981] hover:bg-[#10B981]/20"
+                  className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-medium text-[#059669] hover:bg-[#D1FAE5]"
                   title="Click to remove"
                 >
                   {pillar} ×
@@ -328,7 +575,7 @@ export default function PipelinePage() {
                 value={newPillar}
                 onChange={(e) => setNewPillar(e.target.value)}
                 placeholder="Add approved pillar..."
-                className="flex-1 rounded-lg border border-[#2D2D34] bg-[#0A0A0A] px-3 py-1.5 text-xs text-white focus:border-[#0055FF] focus:outline-none"
+                className="flex-1 rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3.5 py-1.5 text-xs text-[#000050] focus:border-[#000050] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
@@ -343,7 +590,7 @@ export default function PipelinePage() {
                   });
                   setNewPillar('');
                 }}
-                className="rounded-lg border border-[#2D2D34] bg-[#1E1E22] px-3 py-1.5 text-xs text-white hover:border-[#0055FF]"
+                className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3 py-1.5 text-xs text-[#000050] hover:border-[#000050]"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -352,7 +599,7 @@ export default function PipelinePage() {
 
           {/* Forbidden Terminology */}
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9EA7]">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[#595966]">
               Forbidden Terminology
             </label>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -369,7 +616,7 @@ export default function PipelinePage() {
                         ),
                     })
                   }
-                  className="rounded-full border border-[#EF4444]/30 bg-[#EF4444]/10 px-2.5 py-1 text-[11px] text-[#EF4444] hover:bg-[#EF4444]/20"
+                  className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-medium text-[#DC2626] hover:bg-[#FEE2E2]"
                   title="Click to remove"
                 >
                   {term} ×
@@ -382,7 +629,7 @@ export default function PipelinePage() {
                 value={newForbidden}
                 onChange={(e) => setNewForbidden(e.target.value)}
                 placeholder="Add forbidden phrase..."
-                className="flex-1 rounded-lg border border-[#2D2D34] bg-[#0A0A0A] px-3 py-1.5 text-xs text-white focus:border-[#0055FF] focus:outline-none"
+                className="flex-1 rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3.5 py-1.5 text-xs text-[#000050] focus:border-[#000050] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
@@ -397,7 +644,7 @@ export default function PipelinePage() {
                   });
                   setNewForbidden('');
                 }}
-                className="rounded-lg border border-[#2D2D34] bg-[#1E1E22] px-3 py-1.5 text-xs text-white hover:border-[#0055FF]"
+                className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3 py-1.5 text-xs text-[#000050] hover:border-[#000050]"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -406,19 +653,19 @@ export default function PipelinePage() {
 
           {/* Compliance Notes */}
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9EA7]">
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-[#595966]">
               Compliance &amp; Legal Guidance (Injected into AI Re-angle &amp; Briefs)
             </label>
             <textarea
               rows={3}
               value={complianceDraft}
               onChange={(e) => setComplianceDraft(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-[#2D2D34] bg-[#0A0A0A] p-3 text-xs text-white focus:border-[#0055FF] focus:outline-none"
+              className="mt-2 w-full rounded-xl border border-[#DFDFE6] bg-[#F7F7F9] p-3 text-xs text-[#000050] focus:border-[#000050] focus:bg-white focus:outline-none"
             />
             <button
               type="button"
               onClick={handleSaveCompliance}
-              className="mt-2 rounded-lg bg-[#1E1E22] border border-[#2D2D34] px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#0055FF]"
+              className="mt-2 rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-4 py-1.5 text-xs font-medium text-[#000050] hover:border-[#000050]"
             >
               Save Compliance Notes
             </button>

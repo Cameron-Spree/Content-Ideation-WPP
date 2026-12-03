@@ -19,6 +19,7 @@ export interface GscProvenance {
   ctr: number;
   position: number;
   existingUrl?: string;
+  gscReportUrl?: string;
 }
 
 export interface RedditProvenance {
@@ -27,18 +28,21 @@ export interface RedditProvenance {
   quote: string;
   score: number;
   comments: number;
+  threadUrl?: string;
 }
 
 export interface YoutubeProvenance {
   videoTitle: string;
   comment: string;
   likes: number;
+  videoUrl?: string;
 }
 
 export interface CompetitorProvenance {
   domain: string;
   title: string;
   keyTakeaway: string;
+  articleUrl?: string;
 }
 
 export interface IdeaProvenance {
@@ -104,6 +108,12 @@ export interface BrandGuardrails {
   complianceNotes: string;
 }
 
+export interface CrawlerStep {
+  step: number;
+  title: string;
+  detail: string;
+}
+
 export interface DataSourceStatus {
   id: string;
   name: string;
@@ -113,6 +123,32 @@ export interface DataSourceStatus {
   recordsIngested: number;
   lastSyncedAt: string;
   purpose: string;
+  refreshCadence: string;
+  fieldsExtracted: string[];
+  crawlerSteps: CrawlerStep[];
+}
+
+export interface RawSignalItem {
+  id: string;
+  sourceId:
+    | 'gsc'
+    | 'paa'
+    | 'autocomplete'
+    | 'reddit'
+    | 'youtube'
+    | 'competitor'
+    | 'live-inventory'
+    | 'planned-roadmap'
+    | 'guardrails';
+  productId: ProductId;
+  headline: string;
+  excerpt: string;
+  extractedKeywords: string[];
+  metricLabel: string;
+  referenceUrl: string;
+  referenceLabel: string;
+  linkedCardId?: string;
+  capturedAt: string;
 }
 
 export interface PillarMetrics {

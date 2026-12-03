@@ -15,11 +15,13 @@ import {
   ContentIdeaCard,
   DataSourceStatus,
   OverallCoverageMetrics,
+  RawSignalItem,
 } from '@/types';
 import {
   DEFAULT_GUARDRAILS,
   INITIAL_DATA_SOURCES,
   INITIAL_IDEA_CARDS,
+  INITIAL_RAW_SIGNALS,
 } from './mockData';
 import { calculateCoverageMetrics } from './scoring';
 
@@ -35,6 +37,7 @@ interface IdeationContextValue {
   cards: ContentIdeaCard[];
   guardrails: BrandGuardrails;
   dataSources: DataSourceStatus[];
+  rawSignals: RawSignalItem[];
   metrics: OverallCoverageMetrics;
   hydrated: boolean;
   toggleShortlist: (id: string) => void;
@@ -60,6 +63,8 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
     useState<BrandGuardrails>(DEFAULT_GUARDRAILS);
   const [dataSources, setDataSources] =
     useState<DataSourceStatus[]>(INITIAL_DATA_SOURCES);
+  const [rawSignals, setRawSignals] =
+    useState<RawSignalItem[]>(INITIAL_RAW_SIGNALS);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -73,7 +78,11 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
         if (parsed.guardrails) {
           setGuardrails(parsed.guardrails);
         }
-        if (Array.isArray(parsed.dataSources) && parsed.dataSources.length > 0) {
+        if (
+          Array.isArray(parsed.dataSources) &&
+          parsed.dataSources.length > 0 &&
+          Array.isArray(parsed.dataSources[0]?.crawlerSteps)
+        ) {
           setDataSources(parsed.dataSources);
         }
       }
@@ -193,6 +202,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
     setCards(INITIAL_IDEA_CARDS);
     setGuardrails(DEFAULT_GUARDRAILS);
     setDataSources(INITIAL_DATA_SOURCES);
+    setRawSignals(INITIAL_RAW_SIGNALS);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -205,6 +215,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
       cards,
       guardrails,
       dataSources,
+      rawSignals,
       metrics,
       hydrated,
       toggleShortlist,
@@ -220,6 +231,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
       cards,
       guardrails,
       dataSources,
+      rawSignals,
       metrics,
       hydrated,
       toggleShortlist,
