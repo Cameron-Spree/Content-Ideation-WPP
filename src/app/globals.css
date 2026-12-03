@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  /* Core WPP Neutrals */
+  --wpp-black: #0A0A0A;
+  --wpp-charcoal: #141416;
+  --wpp-surface-dark: #1E1E22;
+  --wpp-border-dark: #2D2D34;
+  --wpp-text-primary: #FFFFFF;
+  --wpp-text-secondary: #9E9EA7;
+  --wpp-text-muted: #65656E;
+
+  /* WPP Accents */
+  --wpp-blue: #0055FF;
+  --wpp-blue-hover: #0043C7;
+  --wpp-cyan: #00E5FF;
+  --wpp-surface-light: #F7F7F9;
+  --wpp-border-light: #E4E4E8;
+
+  /* Functional Status Colors (Pill & Matrix Indicators) */
+  --status-covered: #10B981;
+  --status-planned: #F59E0B;
+  --status-gap: #EF4444;
+  --status-needs-update: #F97316;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--wpp-black);
+    color: var(--wpp-text-primary);
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+  }
+}
+
+.wpp-card {
+  background-color: var(--wpp-charcoal);
+  border: 1px solid var(--wpp-border-dark);
+  border-radius: 12px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.wpp-card:hover {
+  border-color: rgba(0, 85, 255, 0.5);
+  box-shadow: 0 0 24px rgba(0, 85, 255, 0.08);
+}
+
+.wpp-card-focused {
+  border-color: var(--wpp-blue);
+  box-shadow: 0 0 0 1px var(--wpp-blue), 0 0 28px rgba(0, 85, 255, 0.16);
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--wpp-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--wpp-border-dark);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--wpp-text-muted);
+}
