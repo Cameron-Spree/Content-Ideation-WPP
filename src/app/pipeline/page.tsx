@@ -28,9 +28,11 @@ export default function PipelinePage() {
   const {
     cards,
     dataSources,
+    enabledSources,
     rawSignals,
     guardrails,
     addIngestedCards,
+    toggleSourceEnabled,
     updateGuardrails,
     resetDemoData,
   } = useIdeation();
@@ -130,10 +132,27 @@ export default function PipelinePage() {
     setIngesting(true);
     setIngestMessage(null);
     try {
+      const sourceMap: Record<string, string> = {
+        reddit: 'reddit_rss',
+        competitor: 'industry_rss',
+        'live-inventory': 'sitemap',
+        youtube: 'youtube',
+        gsc: 'gsc',
+        'planned-roadmap': 'sheets_trix',
+      };
+      const selectedConnectors = enabledSources
+        .map((id) => sourceMap[id])
+        .filter(Boolean);
+
+      if (selectedConnectors.length === 0) {
+        setIngestMessage('No live connectors selected. Select at least one data source below.');
+        return;
+      }
+
       const res = await fetch('/api/ingest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'live' }),
+        body: JSON.stringify({ mode: 'live', sources: selectedConnectors }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -215,15 +234,15 @@ export default function PipelinePage() {
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#000050] border border-[#DFDFE6]">
             <span className="h-2 w-2 rounded-full bg-[#B1FD43]" />
-            04 • Data Sources, Crawler Architecture &amp; Guardrails
+            01 • Data Sources, Crawlers &amp; Guardrails (Google Ads)
           </span>
           <h1 className="mt-3 text-3xl font-light tracking-tight text-[#000050] sm:text-4xl">
-            Signal Explorer &amp; <strong className="font-semibold">Crawler Pipeline</strong>
+            Signal Explorer &amp; <strong className="font-semibold">Data Sources</strong>
           </h1>
           <p className="mt-1.5 text-sm text-[#242433]">
-            Select any data source below to inspect the exact sample records it
-            pulled, click original reference links (Reddit threads, SERPs,
-            YouTube videos), and review how each crawler operates.
+            Select or deselect which Google Ads data sources to include in your
+            sync, inspect sample records, and click original Reddit, SERP, and
+            Help Center links.
           </p>
         </div>
 
@@ -296,7 +315,8 @@ export default function PipelinePage() {
             </button>
           </div>
           <span className="text-xs text-[#595966]">
-            Active Idea Cards in workspace:{' '}
+            <strong className="text-[#000050]">{enabledSources.length}</strong> of{' '}
+            {dataSources.length} sources selected • Active Idea Cards:{' '}
             <strong className="text-[#000050]">{cards.length}</strong>
           </span>
         </div>
@@ -305,25 +325,52 @@ export default function PipelinePage() {
           <div className="grid gap-3 md:grid-cols-3">
           {dataSources.map((src) => {
             const isSelected = src.id === selectedSourceId;
+            const isEnabled = enabledSources.includes(src.id);
             const sampleCount = rawSignals.filter(
               (r) => r.sourceId === src.id
             ).length;
 
             return (
-              <button
+              <div
                 key={src.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedSourceId(src.id)}
-                className={`text-left rounded-xl border p-4 transition-all ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedSourceId(src.id);
+                  }
+                }}
+                className={`cursor-pointer text-left rounded-xl border p-4 transition-all ${
                   isSelected
                     ? 'border-[#000050] bg-[#000050] text-white shadow-lg'
                     : 'border-[#DFDFE6] bg-white text-[#000050] hover:border-[#5465FF]'
-                }`}
+                } ${!isEnabled ? 'opacity-55' : ''}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label={isEnabled ? `Deselect ${src.name}` : `Select ${src.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleSourceEnabled(src.id);
+                      }}
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] font-bold transition-colors ${
+                        isEnabled
+                          ? isSelected
+                            ? 'border-[#B1FD43] bg-[#B1FD43] text-[#000050]'
+                            : 'border-[#000050] bg-[#000050] text-white'
+                          : isSelected
+                          ? 'border-white/40 bg-transparent text-transparent'
+                          : 'border-[#DFDFE6] bg-white text-transparent'
+                      }`}
+                    >
+                      ✓
+                    </button>
                     <Database
-                      className={`h-4 w-4 ${
+                      className={`h-4 w-4 shrink-0 ${
                         isSelected ? 'text-[#B1FD43]' : 'text-[#5465FF]'
                       }`}
                     />
@@ -338,7 +385,7 @@ export default function PipelinePage() {
                         : 'bg-[#E6FBF9] text-[#000050]'
                     }`}
                   >
-                    {src.category}
+                    {isEnabled ? src.category : 'off'}
                   </span>
                 </div>
                 <p
@@ -364,7 +411,7 @@ export default function PipelinePage() {
                     {sampleCount} sample{sampleCount === 1 ? '' : 's'} loaded →
                   </span>
                 </div>
-              </button>
+              </div>
             );
           })}
           </div>

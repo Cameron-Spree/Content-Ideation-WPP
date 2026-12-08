@@ -68,7 +68,7 @@ export function getConnectorEnvConfig() {
 
   return {
     redditSubreddits: splitCsv(
-      process.env.REDDIT_SUBREDDITS || 'GoogleAds,PPC,GoogleWorkspace,ecommerce'
+      process.env.REDDIT_SUBREDDITS || 'PPC,GoogleAds'
     ),
     industryRssFeeds: splitCsv(process.env.INDUSTRY_RSS_FEEDS),
     clientSitemapUrls: splitCsv(process.env.CLIENT_SITEMAP_URLS),

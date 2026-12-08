@@ -82,15 +82,15 @@ export function CoverageMatrix() {
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#000050] border border-[#DFDFE6]">
             <span className="h-2 w-2 rounded-full bg-[#B1FD43]" />
-            01 • Executive Coverage Matrix
+            04 • Topic Coverage Overview
           </span>
           <h1 className="mt-3 text-3xl font-light tracking-tight text-[#000050] sm:text-4xl">
-            Product &amp; Pillar <strong className="font-semibold">Intent Coverage</strong>
+            Product &amp; Pillar <strong className="font-semibold">Topic Coverage</strong>
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#242433]">
-            Real-time demand clusters mapped against Google&apos;s live URL
-            inventory and active editorial roadmaps. Click any bar segment or
-            pillar to open the Rapid Triage Deck.
+            Demand clusters mapped against live URL inventory and active
+            editorial roadmaps. Click any bar segment or pillar to review those
+            ideas.
           </p>
         </div>
 
@@ -101,7 +101,7 @@ export function CoverageMatrix() {
               className="inline-flex items-center gap-2 rounded-full bg-[#000050] px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#0A1E78]"
             >
               <Flame className="h-3.5 w-3.5 text-[#B1FD43]" />
-              <span>Triage {metrics.gap} Content Gaps</span>
+              <span>Review {metrics.gap} Content Gaps</span>
             </Link>
             <Link
               href="/triage?status=gap"
@@ -471,7 +471,7 @@ export function CoverageMatrix() {
                         onClick={() => navigateTriage(product.id, pillar.pillar)}
                         className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full border border-[#DFDFE6] bg-white py-2 text-xs font-medium text-[#000050] transition-colors hover:bg-[#000050] hover:text-white hover:border-[#000050]"
                       >
-                        <span>Filter Triage Deck</span>
+                        <span>Review These Ideas</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </div>

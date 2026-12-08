@@ -66,7 +66,7 @@ export default function ShortlistPage() {
             className="inline-flex items-center gap-2 rounded-full border border-[#DFDFE6] bg-white px-4 py-2.5 text-xs font-medium text-[#000050] hover:border-[#000050]"
           >
             <Layers className="h-3.5 w-3.5 text-[#5465FF]" />
-            <span>Back to Triage Deck</span>
+            <span>Back to Review Ideas</span>
           </Link>
           <button
             type="button"
@@ -164,7 +164,7 @@ export default function ShortlistPage() {
             Your sprint shortlist is empty
           </h2>
           <p className="mt-1 text-xs text-[#595966]">
-            Head to the Rapid Triage Deck and press{' '}
+            Head to Review Ideas and press{' '}
             <kbd className="rounded bg-[#F0F0F0] px-1.5 py-0.5">S</kbd> or
             click Shortlist on high-priority gaps.
           </p>

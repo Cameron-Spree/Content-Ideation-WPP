@@ -140,7 +140,7 @@ export function ExportModal({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-[#595966]">
-                  Ready-to-share matrix with Product, Pillar, Titles, Keywords,
+                  Ready-to-share table with Product, Pillar, Titles, Keywords,
                   Channels, and GSC/Reddit Evidence URLs.
                 </p>
                 <div className="flex items-center gap-2">

@@ -25,18 +25,22 @@ import {
 } from './mockData';
 import { calculateCoverageMetrics } from './scoring';
 
-const STORAGE_KEY = 'wpp-content-ideation-v1';
+const STORAGE_KEY = 'wpp-content-ideation-v2';
+
+const DEFAULT_ENABLED_SOURCES = INITIAL_DATA_SOURCES.map((s) => s.id);
 
 interface PersistedState {
   cards: ContentIdeaCard[];
   guardrails: BrandGuardrails;
   dataSources: DataSourceStatus[];
+  enabledSources: string[];
 }
 
 interface IdeationContextValue {
   cards: ContentIdeaCard[];
   guardrails: BrandGuardrails;
   dataSources: DataSourceStatus[];
+  enabledSources: string[];
   rawSignals: RawSignalItem[];
   metrics: OverallCoverageMetrics;
   hydrated: boolean;
@@ -44,6 +48,7 @@ interface IdeationContextValue {
   archiveCard: (id: string) => void;
   restoreCard: (id: string) => void;
   toggleChannel: (id: string, channel: ChannelOption) => void;
+  toggleSourceEnabled: (id: string) => void;
   applyReangle: (
     id: string,
     title: string,
@@ -63,6 +68,9 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
     useState<BrandGuardrails>(DEFAULT_GUARDRAILS);
   const [dataSources, setDataSources] =
     useState<DataSourceStatus[]>(INITIAL_DATA_SOURCES);
+  const [enabledSources, setEnabledSources] = useState<string[]>(
+    DEFAULT_ENABLED_SOURCES
+  );
   const [rawSignals, setRawSignals] =
     useState<RawSignalItem[]>(INITIAL_RAW_SIGNALS);
   const [hydrated, setHydrated] = useState(false);
@@ -85,6 +93,9 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
         ) {
           setDataSources(parsed.dataSources);
         }
+        if (Array.isArray(parsed.enabledSources)) {
+          setEnabledSources(parsed.enabledSources);
+        }
       }
     } catch {
       // Ignore malformed local storage
@@ -96,12 +107,17 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      const payload: PersistedState = { cards, guardrails, dataSources };
+      const payload: PersistedState = {
+        cards,
+        guardrails,
+        dataSources,
+        enabledSources,
+      };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
-  }, [cards, guardrails, dataSources, hydrated]);
+  }, [cards, guardrails, dataSources, enabledSources, hydrated]);
 
   const metrics = useMemo(() => calculateCoverageMetrics(cards), [cards]);
 
@@ -194,6 +210,12 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const toggleSourceEnabled = useCallback((id: string) => {
+    setEnabledSources((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }, []);
+
   const updateGuardrails = useCallback((next: BrandGuardrails) => {
     setGuardrails(next);
   }, []);
@@ -202,6 +224,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
     setCards(INITIAL_IDEA_CARDS);
     setGuardrails(DEFAULT_GUARDRAILS);
     setDataSources(INITIAL_DATA_SOURCES);
+    setEnabledSources(DEFAULT_ENABLED_SOURCES);
     setRawSignals(INITIAL_RAW_SIGNALS);
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -215,6 +238,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
       cards,
       guardrails,
       dataSources,
+      enabledSources,
       rawSignals,
       metrics,
       hydrated,
@@ -222,6 +246,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
       archiveCard,
       restoreCard,
       toggleChannel,
+      toggleSourceEnabled,
       applyReangle,
       addIngestedCards,
       updateGuardrails,
@@ -231,6 +256,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
       cards,
       guardrails,
       dataSources,
+      enabledSources,
       rawSignals,
       metrics,
       hydrated,
@@ -238,6 +264,7 @@ export function IdeationProvider({ children }: { children: React.ReactNode }) {
       archiveCard,
       restoreCard,
       toggleChannel,
+      toggleSourceEnabled,
       applyReangle,
       addIngestedCards,
       updateGuardrails,

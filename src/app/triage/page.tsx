@@ -252,14 +252,14 @@ function TriageDeckContent() {
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#000050] border border-[#DFDFE6]">
             <span className="h-2 w-2 rounded-full bg-[#5465FF]" />
-            02 • Rapid Triage Brainstorming Deck
+            02 • Review Ideas
           </span>
           <h1 className="mt-3 text-3xl font-light tracking-tight text-[#000050] sm:text-4xl">
-            Content Opportunity <strong className="font-semibold">Triage</strong>
+            Content Opportunity <strong className="font-semibold">Review</strong>
           </h1>
           <p className="mt-1.5 text-sm text-[#242433]">
-            High-velocity review deck. Inspect data provenance, toggle target
-            channels, re-angle hooks, and shortlist into your active sprint.
+            Review Google Ads opportunities, inspect source links, choose target
+            channels, try alternate angles, and shortlist into your sprint.
           </p>
         </div>
 
@@ -435,7 +435,7 @@ function TriageDeckContent() {
       <div className="fixed bottom-4 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-4 rounded-full border border-white/15 bg-[#000050] px-5 py-2.5 text-[11px] text-white/80 shadow-2xl md:flex">
         <span className="inline-flex items-center gap-1.5 font-semibold text-[#B1FD43]">
           <Keyboard className="h-3.5 w-3.5" />
-          Triage Keys:
+          Shortcuts:
         </span>
         <span>
           <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-white">
@@ -483,7 +483,7 @@ export default function TriagePage() {
     <Suspense
       fallback={
         <div className="rounded-xl border border-[#DFDFE6] bg-white p-8 text-sm text-[#595966]">
-          Loading Rapid Triage Deck...
+          Loading Idea Review...
         </div>
       }
     >

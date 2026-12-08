@@ -19,15 +19,13 @@ export function Header() {
 
   const navItems = [
     {
-      href: '/',
-      label: 'Coverage Matrix',
-      icon: BarChart3,
-      badge: `${metrics.coverageRatio}%`,
-      badgeColor: 'bg-[#F0F0F0] text-[#000050] border-[#DFDFE6]',
+      href: '/pipeline',
+      label: 'Data Sources',
+      icon: Database,
     },
     {
       href: '/triage',
-      label: 'Triage Deck',
+      label: 'Review Ideas',
       icon: Layers,
       badge: actionableCount > 0 ? String(actionableCount) : undefined,
       badgeColor: 'bg-[#FEE2E2] text-[#DC2626] border-[#FECACA]',
@@ -43,9 +41,11 @@ export function Header() {
           : 'bg-[#F0F0F0] text-[#595966] border-[#DFDFE6]',
     },
     {
-      href: '/pipeline',
-      label: 'Data Sources & Crawlers',
-      icon: Database,
+      href: '/',
+      label: 'Topic Coverage',
+      icon: BarChart3,
+      badge: `${metrics.coverageRatio}%`,
+      badgeColor: 'bg-[#F0F0F0] text-[#000050] border-[#DFDFE6]',
     },
   ];
 
