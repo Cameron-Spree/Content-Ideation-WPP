@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { calculateCoverageMetrics, computePriorityScore } from '@/lib/scoring';
+import { CLUSTERING_CONFIG } from '@/lib/config';
+import { calculateCoverageMetrics, computeScoreBreakdown } from '@/lib/scoring';
 import { ContentIdeaCard } from '@/types';
 
 interface ClusterRequestBody {
@@ -11,11 +12,15 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as ClusterRequestBody;
     const cards = Array.isArray(body.cards) ? body.cards : [];
 
-    // Recompute priority scores & cluster rollup metrics deterministically
-    const scoredCards = cards.map((card) => ({
-      ...card,
-      priorityScore: computePriorityScore(card.provenance, card.status),
-    }));
+    // Recompute transparent 0-100 score breakdowns & cluster rollup metrics
+    const scoredCards = cards.map((card) => {
+      const scoreBreakdown = computeScoreBreakdown(card.provenance, card.status);
+      return {
+        ...card,
+        priorityScore: scoreBreakdown.total,
+        scoreBreakdown,
+      };
+    });
 
     const metrics = calculateCoverageMetrics(scoredCards);
 
@@ -38,9 +43,15 @@ export async function POST(request: NextRequest) {
       clusterSummary.set(key, existing);
     }
 
+    const llmProvider = process.env.LLM_PROVIDER || (process.env.OPENAI_API_KEY ? 'openai' : 'deterministic');
+
     return NextResponse.json({
       ok: true,
-      mode: process.env.OPENAI_API_KEY ? 'embedding-assisted' : 'deterministic-vector',
+      mode:
+        process.env.LLM_API_KEY || process.env.OPENAI_API_KEY
+          ? `embedding-ready (${llmProvider})`
+          : 'deterministic-vector',
+      thresholds: CLUSTERING_CONFIG,
       totalCards: scoredCards.length,
       clusterCount: clusterSummary.size,
       coverageRatio: metrics.coverageRatio,
