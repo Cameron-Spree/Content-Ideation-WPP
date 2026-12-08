@@ -233,6 +233,7 @@ export const INITIAL_IDEA_CARDS: ContentIdeaCard[] = [
         clicks: 94,
         ctr: 0.33,
         position: 9.4,
+        publishedAt: '2026-12-01',
       },
       paa: [
         'How many negative keywords should I add to Google Ads?',
@@ -242,19 +243,23 @@ export const INITIAL_IDEA_CARDS: ContentIdeaCard[] = [
       reddit: [
         {
           subreddit: 'r/PPC',
-          postTitle: 'Spent $250 in 4 days on completely unrelated clicks',
+          postTitle: 'Google Ads Negative Keywords: is it as simple as if irrelevant add as negative?',
           quote:
-            "Nobody tells beginners that Broad Match eats your entire $8/day budget on 'free templates' unless you add negative keywords on day one.",
+            'Negative keyword research is mostly in the long tail these days. While those who run Google Ads complain that PMax only allows 100 negatives, we have 25 just from unrelated game titles.',
           score: 412,
           comments: 89,
+          threadUrl: 'https://www.reddit.com/r/PPC/comments/1mohvpv/google_ads_negative_keywords_is_it_as_simple_as/',
+          publishedAt: '2025-08-12',
         },
         {
-          subreddit: 'r/GoogleAds',
-          postTitle: 'Search terms report shock for local plumber campaign',
+          subreddit: 'r/googleads',
+          postTitle: 'Ad groups keep switching from exact match to phrase and broad',
           quote:
-            'Half my clicks were people looking for DIY plumbing YouTube videos and jobs. Why is negative keyword setup buried in the UI?',
+            'This is almost always auto-apply recommendations or the campaign-level broad match setting quietly broadening exact keywords at serving time.',
           score: 186,
           comments: 41,
+          threadUrl: 'https://www.reddit.com/r/googleads/comments/1xt0nec/ad_groups_keep_switching_from_exact_match_to/',
+          publishedAt: '2026-11-10',
         },
       ],
       youtube: [
@@ -263,6 +268,7 @@ export const INITIAL_IDEA_CARDS: ContentIdeaCard[] = [
           comment:
             'You skipped the Search Terms tab! How do I block irrelevant words without breaking my whole campaign?',
           likes: 124,
+          publishedAt: '2026-11-18',
         },
       ],
     },
@@ -593,7 +599,7 @@ export const INITIAL_RAW_SIGNALS: RawSignalItem[] = [
     referenceUrl: 'https://www.reddit.com/r/PPC/comments/1mohvpv/google_ads_negative_keywords_is_it_as_simple_as/',
     referenceLabel: 'Open r/PPC Thread',
     linkedCardId: 'gads-01',
-    capturedAt: '2026-12-08 11:52 UTC',
+    capturedAt: '2025-08-12',
   },
   {
     id: 'sig-reddit-2',
@@ -607,7 +613,7 @@ export const INITIAL_RAW_SIGNALS: RawSignalItem[] = [
     referenceUrl: 'https://www.reddit.com/r/PPC/comments/1l9ttph/negative_keywords_appear_to_be_mostly_ignored/',
     referenceLabel: 'Open r/PPC Thread',
     linkedCardId: 'gads-01',
-    capturedAt: '2026-12-08 11:48 UTC',
+    capturedAt: '2025-06-12',
   },
   {
     id: 'sig-reddit-3',
@@ -621,7 +627,7 @@ export const INITIAL_RAW_SIGNALS: RawSignalItem[] = [
     referenceUrl: 'https://www.reddit.com/r/googleads/comments/1iwv3mh/pmax_feeder_campaign_wasted_budgets/',
     referenceLabel: 'Open r/googleads Thread',
     linkedCardId: 'gads-06',
-    capturedAt: '2026-12-08 11:20 UTC',
+    capturedAt: '2025-02-24',
   },
   {
     id: 'sig-reddit-4',
@@ -635,7 +641,7 @@ export const INITIAL_RAW_SIGNALS: RawSignalItem[] = [
     referenceUrl: 'https://www.reddit.com/r/googleads/comments/1xt0nec/ad_groups_keep_switching_from_exact_match_to/',
     referenceLabel: 'Open r/googleads Thread',
     linkedCardId: 'gads-01',
-    capturedAt: '2026-12-08 10:55 UTC',
+    capturedAt: '2026-11-10',
   },
 
   // GSC

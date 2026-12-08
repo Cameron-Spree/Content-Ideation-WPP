@@ -17,6 +17,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { PRODUCTS } from '@/lib/mockData';
+import { formatSignalAge } from '@/lib/scoring';
 import { useIdeation } from '@/lib/store';
 import { ContentIdeaCard, ProductId } from '@/types';
 
@@ -638,7 +639,19 @@ export default function PipelinePage() {
                           <span className="font-medium text-[#059669]">
                             {sig.metricLabel}
                           </span>
-                          <span className="text-[#595966]">• {sig.capturedAt}</span>
+                          {(() => {
+                            const age = formatSignalAge(sig.capturedAt);
+                            return age ? (
+                              <span
+                                title={`Captured: ${sig.capturedAt}`}
+                                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${age.badgeClasses}`}
+                              >
+                                {age.label}
+                              </span>
+                            ) : (
+                              <span className="text-[#595966]">• {sig.capturedAt}</span>
+                            );
+                          })()}
                         </div>
                         <h4 className="text-sm font-semibold text-[#000050]">
                           {sig.headline}

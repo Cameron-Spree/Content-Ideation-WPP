@@ -11,6 +11,7 @@ import {
   Search,
   Youtube,
 } from 'lucide-react';
+import { formatSignalAge } from '@/lib/scoring';
 import { IdeaProvenance, ScoreBreakdown } from '@/types';
 
 interface EvidenceDrawerProps {
@@ -187,9 +188,22 @@ export function EvidenceDrawer({ provenance, scoreBreakdown }: EvidenceDrawerPro
                 className="rounded-lg border border-[#DFDFE6] bg-white p-3.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                  <span className="rounded-full bg-[#F0F0F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#000050]">
-                    {item.subreddit}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-[#F0F0F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#000050]">
+                      {item.subreddit}
+                    </span>
+                    {(() => {
+                      const age = formatSignalAge(item.publishedAt);
+                      return age ? (
+                        <span
+                          title={`Published: ${age.fullDate}`}
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${age.badgeClasses}`}
+                        >
+                          {age.label}
+                        </span>
+                      ) : null;
+                    })()}
+                  </div>
                   <div className="flex items-center gap-3">
                     <span className="text-[11px] text-[#595966]">
                       {item.score} upvotes • {item.comments} comments

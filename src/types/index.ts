@@ -20,6 +20,7 @@ export interface GscProvenance {
   position: number;
   existingUrl?: string;
   gscReportUrl?: string;
+  publishedAt?: string;
 }
 
 export interface RedditProvenance {
@@ -29,6 +30,7 @@ export interface RedditProvenance {
   score: number;
   comments: number;
   threadUrl?: string;
+  publishedAt?: string;
 }
 
 export interface YoutubeProvenance {
@@ -36,6 +38,7 @@ export interface YoutubeProvenance {
   comment: string;
   likes: number;
   videoUrl?: string;
+  publishedAt?: string;
 }
 
 export interface CompetitorProvenance {
@@ -43,6 +46,7 @@ export interface CompetitorProvenance {
   title: string;
   keyTakeaway: string;
   articleUrl?: string;
+  publishedAt?: string;
 }
 
 export interface IdeaProvenance {

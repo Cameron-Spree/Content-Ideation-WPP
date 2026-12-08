@@ -276,3 +276,71 @@ export function formatImpressions(num: number): string {
   if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
   return String(num);
 }
+
+export interface SignalAgeBadge {
+  label: string;
+  tone: 'fresh' | 'recent' | 'aging';
+  badgeClasses: string;
+  fullDate: string;
+}
+
+export function formatSignalAge(dateInput?: string): SignalAgeBadge | null {
+  if (!dateInput) return null;
+  const normalized = dateInput.replace(' UTC', 'Z').replace(' ', 'T');
+  const parsed = new Date(normalized.includes('T') || /^\d{4}-\d{2}-\d{2}$/.test(dateInput) ? normalized : dateInput);
+  if (Number.isNaN(parsed.getTime())) return null;
+
+  const diffMs = Math.max(0, Date.now() - parsed.getTime());
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  let label: string;
+  if (diffDays === 0) label = 'Today';
+  else if (diffDays === 1) label = '1d ago';
+  else if (diffDays < 14) label = `${diffDays}d ago`;
+  else if (diffDays < 60) label = `${Math.floor(diffDays / 7)}w ago`;
+  else if (diffDays < 365) label = `${Math.floor(diffDays / 30)}mo ago`;
+  else label = `${Math.floor(diffDays / 365)}y ago`;
+
+  const tone: SignalAgeBadge['tone'] =
+    diffDays <= 30 ? 'fresh' : diffDays <= 120 ? 'recent' : 'aging';
+
+  const badgeClasses =
+    tone === 'fresh'
+      ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]'
+      : tone === 'recent'
+      ? 'bg-[#EEF0FF] text-[#000050] border-[#C7CEFF]'
+      : 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+
+  return {
+    label,
+    tone,
+    badgeClasses,
+    fullDate: parsed.toISOString().slice(0, 10),
+  };
+}
+
+export function getNewestSignalAge(provenance: IdeaProvenance): SignalAgeBadge | null {
+  const dates: string[] = [];
+  if (provenance.gsc?.publishedAt) dates.push(provenance.gsc.publishedAt);
+  for (const r of provenance.reddit ?? []) {
+    if (r.publishedAt) dates.push(r.publishedAt);
+  }
+  for (const y of provenance.youtube ?? []) {
+    if (y.publishedAt) dates.push(y.publishedAt);
+  }
+  for (const c of provenance.competitor ?? []) {
+    if (c.publishedAt) dates.push(c.publishedAt);
+  }
+  if (!dates.length) return null;
+
+  let newestTime = -Infinity;
+  let newestStr = dates[0];
+  for (const d of dates) {
+    const t = new Date(d).getTime();
+    if (!Number.isNaN(t) && t > newestTime) {
+      newestTime = t;
+      newestStr = d;
+    }
+  }
+  return formatSignalAge(newestStr);
+}

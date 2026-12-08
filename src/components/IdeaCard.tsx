@@ -24,6 +24,7 @@ import {
   computeScoreBreakdown,
   countSignals,
   formatImpressions,
+  getNewestSignalAge,
 } from '@/lib/scoring';
 import { EvidenceDrawer } from './EvidenceDrawer';
 
@@ -117,6 +118,7 @@ export function IdeaCard({
   };
 
   const signalCount = countSignals(card.provenance);
+  const newestAge = getNewestSignalAge(card.provenance);
   const productStyle = PRODUCT_BADGE[card.productId];
   const statusStyle = STATUS_BADGE[card.status];
 
@@ -163,6 +165,14 @@ export function IdeaCard({
             <span className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`} />
             {statusStyle.label}
           </span>
+          {newestAge && (
+            <span
+              title={`Most recent signal date: ${newestAge.fullDate}`}
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${newestAge.badgeClasses}`}
+            >
+              Signal: {newestAge.label}
+            </span>
+          )}
           <span className="text-xs text-[#595966]">
             {card.pillar} <span className="text-[#C7C7D2]">/</span>{' '}
             <span className="font-medium text-[#000050]">

@@ -145,6 +145,7 @@ function signalsToCards(signals: NormalizedSignal[]): ContentIdeaCard[] {
           typeof sig.metrics.existingUrl === 'string'
             ? sig.metrics.existingUrl
             : undefined,
+        publishedAt: sig.ingested_at,
       };
       if (sig.intent_category === 'question') {
         provenance.paa = [sig.title_or_query];
@@ -158,6 +159,7 @@ function signalsToCards(signals: NormalizedSignal[]): ContentIdeaCard[] {
           score: 120,
           comments: 18,
           threadUrl: sig.source_url,
+          publishedAt: sig.ingested_at,
         },
       ];
     } else if (sig.source_type === 'industry_rss') {
@@ -167,6 +169,7 @@ function signalsToCards(signals: NormalizedSignal[]): ContentIdeaCard[] {
           title: sig.title_or_query,
           keyTakeaway: sig.body_snippet || sig.title_or_query,
           articleUrl: sig.source_url,
+          publishedAt: sig.ingested_at,
         },
       ];
     } else if (sig.source_type === 'youtube') {
@@ -176,6 +179,7 @@ function signalsToCards(signals: NormalizedSignal[]): ContentIdeaCard[] {
           comment: sig.body_snippet,
           likes: Number(sig.metrics.likeCount ?? 0),
           videoUrl: sig.source_url,
+          publishedAt: sig.ingested_at,
         },
       ];
     }
