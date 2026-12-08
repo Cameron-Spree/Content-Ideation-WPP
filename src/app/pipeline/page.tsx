@@ -46,9 +46,9 @@ export default function PipelinePage() {
 
   const [ingesting, setIngesting] = useState(false);
   const [ingestMessage, setIngestMessage] = useState<string | null>(null);
-  const [csvSource, setCsvSource] = useState<'sitemap-csv' | 'roadmap-csv'>(
-    'sitemap-csv'
-  );
+  const [csvSource, setCsvSource] = useState<
+    'gsc-csv' | 'keyword-planner-csv' | 'sitemap-csv' | 'roadmap-csv'
+  >('sitemap-csv');
   const [csvProduct, setCsvProduct] = useState<ProductId>('google-ads');
   const [csvText, setCsvText] = useState(SAMPLE_CSV);
   const [newForbidden, setNewForbidden] = useState('');
@@ -126,6 +126,43 @@ export default function PipelinePage() {
     }
   };
 
+  const handleLiveConnectorSync = async () => {
+    setIngesting(true);
+    setIngestMessage(null);
+    try {
+      const res = await fetch('/api/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'live' }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        cards?: ContentIdeaCard[];
+        message?: string;
+        sourceStatuses?: Array<{
+          source: string;
+          status: string;
+          recordsIngested: number;
+        }>;
+      };
+      if (data.ok && Array.isArray(data.cards)) {
+        if (data.cards.length > 0) {
+          addIngestedCards(data.cards, 'reddit');
+        }
+        const summary = (data.sourceStatuses ?? [])
+          .map((s) => `${s.source}: ${s.recordsIngested} (${s.status})`)
+          .join(' • ');
+        setIngestMessage(
+          `${data.message ?? 'Live connector sync complete.'}${
+            summary ? ` [${summary}]` : ''
+          }`
+        );
+      }
+    } finally {
+      setIngesting(false);
+    }
+  };
+
   const handleCsvIngest = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!csvText.trim()) return;
@@ -136,6 +173,7 @@ export default function PipelinePage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mode: 'csv_upload',
           source: csvSource,
           productId: csvProduct,
           csvText,
@@ -147,10 +185,13 @@ export default function PipelinePage() {
         message?: string;
       };
       if (data.ok && Array.isArray(data.cards)) {
-        addIngestedCards(
-          data.cards,
-          csvSource === 'roadmap-csv' ? 'planned-roadmap' : 'live-inventory'
-        );
+        const mappedSourceId =
+          csvSource === 'roadmap-csv'
+            ? 'planned-roadmap'
+            : csvSource === 'sitemap-csv'
+            ? 'live-inventory'
+            : 'gsc';
+        addIngestedCards(data.cards, mappedSourceId);
         setIngestMessage(data.message ?? 'CSV ingested cleanly.');
       }
     } finally {
@@ -194,6 +235,15 @@ export default function PipelinePage() {
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset Workspace Data</span>
+          </button>
+          <button
+            type="button"
+            disabled={ingesting}
+            onClick={handleLiveConnectorSync}
+            className="inline-flex items-center gap-2 rounded-full border border-[#000050] bg-white px-4 py-2 text-xs font-medium text-[#000050] hover:bg-[#EEF0FF] disabled:opacity-60"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-[#5465FF]" />
+            <span>Pull Live RSS &amp; Sitemaps</span>
           </button>
           <button
             type="button"
@@ -597,27 +647,60 @@ export default function PipelinePage() {
           onSubmit={handleCsvIngest}
           className="rounded-2xl border border-[#DFDFE6] bg-white p-6 space-y-4"
         >
-          <div className="flex items-center gap-2">
-            <Upload className="h-4 w-4 text-[#5465FF]" />
-            <h2 className="text-base font-medium text-[#000050]">
-              Internal Supply CSV Ingestion
-            </h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Upload className="h-4 w-4 text-[#5465FF]" />
+              <h2 className="text-base font-medium text-[#000050]">
+                Zero-Blocker CSV / TSV Ingestion
+              </h2>
+            </div>
+            <label className="cursor-pointer rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3 py-1 text-[11px] font-medium text-[#000050] hover:border-[#000050]">
+              Load .csv/.tsv file
+              <input
+                type="file"
+                accept=".csv,.tsv,.txt"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === 'string') {
+                      setCsvText(reader.result);
+                    }
+                  };
+                  reader.readAsText(file);
+                }}
+              />
+            </label>
           </div>
           <p className="text-xs text-[#595966]">
-            Paste XML Sitemap exports or Planned Editorial Roadmap CSV rows to
-            reconcile against live demand clusters.
+            Paste or load GSC UI exports, Google Ads Keyword Planner CSVs, XML
+            Sitemap exports, or Planned Roadmap (&ldquo;trix&rdquo;) CSV rows.
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <select
               value={csvSource}
               onChange={(e) =>
-                setCsvSource(e.target.value as 'sitemap-csv' | 'roadmap-csv')
+                setCsvSource(
+                  e.target.value as
+                    | 'gsc-csv'
+                    | 'keyword-planner-csv'
+                    | 'sitemap-csv'
+                    | 'roadmap-csv'
+                )
               }
               className="rounded-full border border-[#DFDFE6] bg-[#F7F7F9] px-3.5 py-2 text-xs text-[#000050] focus:border-[#000050] focus:outline-none"
             >
+              <option value="gsc-csv">Google Search Console (CSV)</option>
+              <option value="keyword-planner-csv">
+                Google Ads Keyword Planner (CSV)
+              </option>
               <option value="sitemap-csv">Live Content Inventory (CSV)</option>
-              <option value="roadmap-csv">Planned Content Roadmap (CSV)</option>
+              <option value="roadmap-csv">
+                Planned Content Roadmap &ldquo;Trix&rdquo; (CSV)
+              </option>
             </select>
 
             <select

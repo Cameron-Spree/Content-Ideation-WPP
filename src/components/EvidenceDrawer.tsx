@@ -11,13 +11,14 @@ import {
   Search,
   Youtube,
 } from 'lucide-react';
-import { IdeaProvenance } from '@/types';
+import { IdeaProvenance, ScoreBreakdown } from '@/types';
 
 interface EvidenceDrawerProps {
   provenance: IdeaProvenance;
+  scoreBreakdown?: ScoreBreakdown;
 }
 
-export function EvidenceDrawer({ provenance }: EvidenceDrawerProps) {
+export function EvidenceDrawer({ provenance, scoreBreakdown }: EvidenceDrawerProps) {
   const gscLowCtrWarning =
     provenance.gsc &&
     provenance.gsc.ctr < 1.0 &&
@@ -36,6 +37,53 @@ export function EvidenceDrawer({ provenance }: EvidenceDrawerProps) {
           Inspect all raw crawler signals →
         </Link>
       </div>
+
+      {scoreBreakdown && (
+        <div className="rounded-lg border border-[#DFDFE6] bg-white p-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#000050]">
+              Priority Score Breakdown ({scoreBreakdown.total}/100)
+            </span>
+            {scoreBreakdown.plannedSuppressed && (
+              <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-[#B45309] border border-[#FDE68A]">
+                Planned Roadmap Suppression Applied
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 text-[11px]">
+            <div className="rounded bg-[#F7F7F9] px-2 py-1.5 border border-[#ECECF2]">
+              <div className="text-[10px] text-[#595966]">Search Demand</div>
+              <div className="font-semibold text-[#000050]">
+                {scoreBreakdown.searchDemand}/30
+              </div>
+            </div>
+            <div className="rounded bg-[#F7F7F9] px-2 py-1.5 border border-[#ECECF2]">
+              <div className="text-[10px] text-[#595966]">Opportunity Gap</div>
+              <div className="font-semibold text-[#000050]">
+                {scoreBreakdown.opportunityGap}/25
+              </div>
+            </div>
+            <div className="rounded bg-[#F7F7F9] px-2 py-1.5 border border-[#ECECF2]">
+              <div className="text-[10px] text-[#595966]">Community</div>
+              <div className="font-semibold text-[#000050]">
+                {scoreBreakdown.communityFriction}/20
+              </div>
+            </div>
+            <div className="rounded bg-[#F7F7F9] px-2 py-1.5 border border-[#ECECF2]">
+              <div className="text-[10px] text-[#595966]">Competitive</div>
+              <div className="font-semibold text-[#000050]">
+                {scoreBreakdown.competitiveSignal}/15
+              </div>
+            </div>
+            <div className="rounded bg-[#F7F7F9] px-2 py-1.5 border border-[#ECECF2]">
+              <div className="text-[10px] text-[#595966]">Strategic</div>
+              <div className="font-semibold text-[#000050]">
+                {scoreBreakdown.strategicPriority}/10
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Google Search Console */}
       {provenance.gsc && (

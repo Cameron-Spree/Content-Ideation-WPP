@@ -20,7 +20,11 @@ import {
   ContentIdeaCard,
   ProductId,
 } from '@/types';
-import { countSignals, formatImpressions } from '@/lib/scoring';
+import {
+  computeScoreBreakdown,
+  countSignals,
+  formatImpressions,
+} from '@/lib/scoring';
 import { EvidenceDrawer } from './EvidenceDrawer';
 
 const CHANNELS: ChannelOption[] = ['YouTube', 'Blog', 'Paid Ad', 'Help Center'];
@@ -414,7 +418,15 @@ export function IdeaCard({
       </div>
 
       {/* Collapsible Evidence Drawer */}
-      {evidenceOpen && <EvidenceDrawer provenance={card.provenance} />}
+      {evidenceOpen && (
+        <EvidenceDrawer
+          provenance={card.provenance}
+          scoreBreakdown={
+            card.scoreBreakdown ??
+            computeScoreBreakdown(card.provenance, card.status)
+          }
+        />
+      )}
     </article>
   );
 }

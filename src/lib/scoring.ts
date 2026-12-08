@@ -5,9 +5,19 @@ import {
   OverallCoverageMetrics,
   PillarMetrics,
   ProductId,
+  ScoreBreakdown,
 } from '@/types';
+import {
+  QUESTION_MINING_REGEX,
+  SCORING_WEIGHTS,
+  STALENESS_CONFIG,
+} from './config';
 
 const PRODUCT_IDS: ProductId[] = ['google-ads', 'gemini', 'google-shopping'];
+
+export function isQuestionQuery(query: string): boolean {
+  return QUESTION_MINING_REGEX.test(query.trim());
+}
 
 export function countSignals(provenance: IdeaProvenance): number {
   let count = 0;
@@ -19,34 +29,130 @@ export function countSignals(provenance: IdeaProvenance): number {
   return count;
 }
 
+/**
+ * Transparent 0-100 composite scoring engine (Section 6.3):
+ * - Search Demand (0-30): Log-scaled GSC impressions
+ * - Opportunity / Gap (0-25): Content Gap or low-CTR / rank > 5 Refresh
+ * - Community Friction (0-20): Reddit upvotes/comments + YouTube comment likes
+ * - Competitive / Industry Signal (0-15): Industry RSS / competitor coverage
+ * - Strategic Priority (0-10): Alignment with approved product pillars
+ */
+export function computeScoreBreakdown(
+  provenance: IdeaProvenance,
+  status: GapStatus,
+  strategicMatch = true
+): ScoreBreakdown {
+  // 1. Search Demand (0-30) via log10 scaling of impressions
+  let searchDemand = 0;
+  if (provenance.gsc?.impressions && provenance.gsc.impressions > 0) {
+    // 1,000 impressions -> ~15 pts, 10,000 -> ~20 pts, 50,000+ -> ~28-30 pts
+    const logScore = Math.log10(provenance.gsc.impressions + 1) * 6;
+    searchDemand = Math.min(
+      SCORING_WEIGHTS.searchDemandMax,
+      Math.max(4, Math.round(logScore))
+    );
+  }
+
+  // 2. Opportunity / Gap (0-25)
+  let opportunityGap = 0;
+  if (status === 'gap') {
+    opportunityGap = 20;
+    if (provenance.paa?.length) {
+      opportunityGap = Math.min(
+        SCORING_WEIGHTS.opportunityGapMax,
+        opportunityGap + Math.min(5, provenance.paa.length * 2)
+      );
+    }
+  } else if (status === 'needs-update') {
+    opportunityGap = 14;
+    if (
+      provenance.gsc &&
+      provenance.gsc.ctr < STALENESS_CONFIG.lowCtrThreshold &&
+      provenance.gsc.impressions >= STALENESS_CONFIG.highImpressionsThreshold
+    ) {
+      opportunityGap += 8;
+    }
+    if (
+      provenance.gsc &&
+      provenance.gsc.position > STALENESS_CONFIG.positionThreshold
+    ) {
+      opportunityGap += 3;
+    }
+    opportunityGap = Math.min(
+      SCORING_WEIGHTS.opportunityGapMax,
+      opportunityGap
+    );
+  } else if (status === 'covered') {
+    opportunityGap = 4;
+  } else if (status === 'planned') {
+    opportunityGap = 2;
+  }
+
+  // 3. Community Friction (0-20)
+  let communityFriction = 0;
+  if (provenance.reddit?.length) {
+    const redditSignal = provenance.reddit.reduce(
+      (sum, r) => sum + r.score + r.comments * 2,
+      0
+    );
+    communityFriction += Math.min(14, Math.max(4, Math.round(redditSignal / 35)));
+  }
+  if (provenance.youtube?.length) {
+    const ytLikes = provenance.youtube.reduce((sum, y) => sum + y.likes, 0);
+    communityFriction += Math.min(8, Math.max(2, Math.round(ytLikes / 30)));
+  }
+  communityFriction = Math.min(
+    SCORING_WEIGHTS.communityFrictionMax,
+    communityFriction
+  );
+
+  // 4. Competitive / Industry Signal (0-15)
+  let competitiveSignal = 0;
+  if (provenance.competitor?.length) {
+    competitiveSignal = Math.min(
+      SCORING_WEIGHTS.competitiveSignalMax,
+      provenance.competitor.length * 6 + (status === 'gap' ? 3 : 0)
+    );
+  }
+
+  // 5. Strategic Priority Modifier (0-10)
+  const strategicPriority = strategicMatch
+    ? SCORING_WEIGHTS.strategicPriorityMax
+    : 4;
+
+  let total =
+    searchDemand +
+    opportunityGap +
+    communityFriction +
+    competitiveSignal +
+    strategicPriority;
+
+  const plannedSuppressed = status === 'planned';
+  if (plannedSuppressed) {
+    total = Math.min(total, SCORING_WEIGHTS.plannedSuppressionCap);
+  } else if (status === 'covered') {
+    total = Math.min(total, SCORING_WEIGHTS.coveredCap);
+  }
+
+  total = Math.max(1, Math.min(100, Math.round(total)));
+
+  return {
+    total,
+    searchDemand,
+    opportunityGap,
+    communityFriction,
+    competitiveSignal,
+    strategicPriority,
+    plannedSuppressed,
+  };
+}
+
 export function computePriorityScore(
   provenance: IdeaProvenance,
-  status: GapStatus
+  status: GapStatus,
+  strategicMatch = true
 ): number {
-  let score = 45;
-
-  if (provenance.gsc) {
-    const impBoost = Math.min(25, Math.round(provenance.gsc.impressions / 1200));
-    score += impBoost;
-    if (provenance.gsc.ctr < 1.0 && provenance.gsc.impressions >= 10000) {
-      score += 12;
-    }
-  }
-
-  if (provenance.reddit?.length) {
-    const topReddit = Math.max(...provenance.reddit.map((r) => r.score + r.comments * 2));
-    score += Math.min(15, Math.round(topReddit / 45));
-  }
-
-  if (provenance.paa?.length) {
-    score += Math.min(10, provenance.paa.length * 3);
-  }
-
-  if (status === 'gap') score += 5;
-  if (status === 'needs-update') score += 3;
-  if (status === 'covered') score = Math.min(score, 62);
-
-  return Math.max(1, Math.min(100, score));
+  return computeScoreBreakdown(provenance, status, strategicMatch).total;
 }
 
 export function calculateCoverageMetrics(

@@ -65,6 +65,16 @@ export interface PlannedAssetMeta {
   stage: 'Draft' | 'In Review' | 'Scheduled';
 }
 
+export interface ScoreBreakdown {
+  total: number;
+  searchDemand: number; // 0-30
+  opportunityGap: number; // 0-25
+  communityFriction: number; // 0-20
+  competitiveSignal: number; // 0-15
+  strategicPriority: number; // 0-10
+  plannedSuppressed: boolean;
+}
+
 export interface ContentIdeaCard {
   id: string;
   productId: ProductId;
@@ -72,6 +82,7 @@ export interface ContentIdeaCard {
   demandCluster: string;
   status: GapStatus;
   priorityScore: number; // 1 to 100
+  scoreBreakdown?: ScoreBreakdown;
 
   // Creative Layer
   workingTitle: string;
